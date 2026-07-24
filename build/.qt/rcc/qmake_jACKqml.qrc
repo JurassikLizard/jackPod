@@ -1,6 +1,0 @@
-<RCC>
-  <qresource prefix="/jACKqml">
-    <file alias="qmldir">/home/al999/jACK/build/jACKqml/qmldir</file>
-  </qresource>
-</RCC>
-

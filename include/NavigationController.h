@@ -16,8 +16,6 @@ class NavigationController : public QObject {
     Q_PROPERTY(MenuListModel* currentItems READ currentItems NOTIFY currentItemsChanged)
     Q_PROPERTY(int highlightedIndex READ highlightedIndex WRITE setHighlightedIndex NOTIFY highlightedIndexChanged)
     Q_PROPERTY(bool detailViewActive READ detailViewActive NOTIFY detailViewActiveChanged)
-    Q_PROPERTY(bool menuTransitionActive READ menuTransitionActive NOTIFY menuTransitionActiveChanged)
-    Q_PROPERTY(bool menuTransitionReverse READ menuTransitionReverse NOTIFY menuTransitionReverseChanged)
     Q_PROPERTY(QString currentActionId READ currentActionId NOTIFY currentActionIdChanged)
     Q_PROPERTY(QString currentMenuTitle READ currentMenuTitle NOTIFY currentMenuTitleChanged)
 
@@ -28,8 +26,6 @@ public:
     int highlightedIndex() const;
     void setHighlightedIndex(int index);
     bool detailViewActive() const;
-    bool menuTransitionActive() const;
-    bool menuTransitionReverse() const;
     QString currentActionId() const;
     QString currentMenuTitle() const;
 
@@ -40,19 +36,15 @@ public slots:
     void navigateSelect();
     void navigateMenu();
     void navigatePlayPause();
-    void finishMenuTransition();
 
 signals:
     void currentItemsChanged();
     void highlightedIndexChanged();
     void detailViewActiveChanged();
-    void menuTransitionActiveChanged();
-    void menuTransitionReverseChanged();
     void currentActionIdChanged();
     void currentMenuTitleChanged();
 
 private:
-    void beginMenuTransition(bool reverse);
     void enterMenu(MenuItem* menu);
 
     MenuItem* m_root = nullptr;
@@ -61,8 +53,7 @@ private:
     MenuListModel* m_model = nullptr;
     int m_highlightedIndex = 0;
     bool m_detailViewActive = false;
-    bool m_menuTransitionActive = false;
-    bool m_menuTransitionReverse = false;
+    bool m_isSubmenuView = false;
     QString m_currentActionId;
     QString m_currentMenuTitle = QStringLiteral("Main Menu");
 };

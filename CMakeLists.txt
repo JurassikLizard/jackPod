@@ -40,6 +40,7 @@ qt_add_qml_module(jACK
         qml/AboutView.qml
         qml/SettingsView.qml
         qml/GenericDetailView.qml
+        qml/SubmenuView.qml
 )
 
 target_link_libraries(jACK PRIVATE

@@ -1,5 +1,0 @@
-/home/al999/jACK/build/jACK_autogen/include/../6YEA5652QU/moc_InputController.cpp.json
-/home/al999/jACK/build/jACK_autogen/include/../6YEA5652QU/moc_MenuListModel.cpp.json
-/home/al999/jACK/build/jACK_autogen/include/../6YEA5652QU/moc_NavigationController.cpp.json
-/home/al999/jACK/build/jACK_autogen/include/../EV5VK7QAMR/moc_LinuxPlatformService.cpp.json
-/home/al999/jACK/build/jACK_autogen/include/../EV5VK7QAMR/moc_PlatformService.cpp.json

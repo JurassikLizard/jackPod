@@ -9,16 +9,12 @@ Rectangle {
     // Main container for the iPod-style menu experience.
     readonly property bool isSplitScreen: !navigationController.detailViewActive && navigationController.currentMenuTitle === "iPod"
     readonly property real viewSlideOffset: width * 0.06
-    readonly property int transitionDuration: 260
-    readonly property bool isMenuTransitioning: navigationController.menuTransitionActive
-    readonly property bool menuTransitionReverse: navigationController.menuTransitionReverse
+    property bool menuTransitionActive: false
+    property bool hasSeenInitialMenuTitle: false
 
-    Timer {
-        id: menuTransitionTimer
-        interval: root.transitionDuration
-        repeat: false
-        running: root.isMenuTransitioning
-        onTriggered: navigationController.finishMenuTransition()
+    function beginMenuTransition() {
+        menuTransitionActive = true
+        transitionTimer.restart()
     }
 
     // Return the current highlighted item title for external use.
@@ -32,6 +28,11 @@ Rectangle {
     // Map each action to its corresponding detail view component.
     function getDetailViewSource(actionId) {
         switch (actionId) {
+        // Submenu views — these display the item list for a sub-menu.
+        case "action.settings":
+        case "action.spotify":
+            return "SubmenuView.qml"
+        // Leaf views — invoked by clicking an action item.
         case "action.nowPlaying":
             return "NowPlayingView.qml"
         case "action.about":
@@ -43,6 +44,26 @@ Rectangle {
             return "SettingsView.qml"
         default:
             return "GenericDetailView.qml"
+        }
+    }
+
+    Timer {
+        id: transitionTimer
+        interval: 240
+        repeat: false
+        onTriggered: menuTransitionActive = false
+    }
+
+    Connections {
+        target: navigationController
+        function onCurrentMenuTitleChanged() {
+            if (!root.hasSeenInitialMenuTitle) {
+                root.hasSeenInitialMenuTitle = true
+                return
+            }
+            if (!navigationController.detailViewActive) {
+                root.beginMenuTransition()
+            }
         }
     }
 
@@ -146,16 +167,16 @@ Rectangle {
             id: listPane
             width: parent.width
             height: parent.height
-            x: navigationController.detailViewActive ? -root.viewSlideOffset : (root.isMenuTransitioning ? (root.menuTransitionReverse ? root.viewSlideOffset : -root.viewSlideOffset) : 0)
-            opacity: navigationController.detailViewActive ? 0.75 : (root.isMenuTransitioning ? 0.88 : 1.0)
+            x: navigationController.detailViewActive ? -root.viewSlideOffset : (root.menuTransitionActive ? -root.viewSlideOffset : 0)
+            opacity: navigationController.detailViewActive || root.menuTransitionActive ? 0.75 : 1.0
             visible: true
 
             Behavior on x {
-                NumberAnimation { duration: root.transitionDuration; easing.type: Easing.OutCubic }
+                NumberAnimation { duration: 240; easing.type: Easing.OutCubic }
             }
 
             Behavior on opacity {
-                NumberAnimation { duration: root.transitionDuration - 40; easing.type: Easing.OutCubic }
+                NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
             }
 
             // Scrollable menu list driven by the navigation controller model.
@@ -280,17 +301,17 @@ Rectangle {
             anchors.top: parent.top
             anchors.bottom: parent.bottom
             width: parent.width
-            x: navigationController.detailViewActive ? 0 : (root.isMenuTransitioning ? (root.menuTransitionReverse ? -parent.width : parent.width) : parent.width)
-            opacity: navigationController.detailViewActive ? 1.0 : (root.isMenuTransitioning ? 0.0 : 0.0)
-            visible: x < parent.width + 1 || navigationController.detailViewActive || root.isMenuTransitioning
+            x: navigationController.detailViewActive ? 0 : parent.width
+            opacity: navigationController.detailViewActive ? 1.0 : 0.0
+            visible: x < parent.width + 1 || navigationController.detailViewActive
             source: navigationController.detailViewActive ? root.getDetailViewSource(navigationController.currentActionId) : ""
 
             Behavior on x {
-                NumberAnimation { duration: root.transitionDuration; easing.type: Easing.OutCubic }
+                NumberAnimation { duration: 260; easing.type: Easing.OutCubic }
             }
 
             Behavior on opacity {
-                NumberAnimation { duration: root.transitionDuration - 40; easing.type: Easing.OutCubic }
+                NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
             }
         }
     }

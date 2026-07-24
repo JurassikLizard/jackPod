@@ -15,14 +15,19 @@ NavigationController::NavigationController(MenuItem* root, ActionStub* actionStu
     connect(input, &InputController::playPauseButton,       this, &NavigationController::navigatePlayPause);
     connect(input, &InputController::select,                this, &NavigationController::navigateSelect);
 
-    enterMenu(m_root);
+    // Set up root menu directly (not via enterMenu, which would open a detail view).
+    // Root is always shown as the base list, not as a pushed view.
+    m_stack.push_back(m_root);
+    m_model->setItems(&m_root->children);
+    emit currentItemsChanged();
+    m_currentMenuTitle = m_root->name;
+    emit currentMenuTitleChanged();
+    setHighlightedIndex(0);
 }
 
 MenuListModel* NavigationController::currentItems() const { return m_model; }
 int NavigationController::highlightedIndex() const { return m_highlightedIndex; }
 bool NavigationController::detailViewActive() const { return m_detailViewActive; }
-bool NavigationController::menuTransitionActive() const { return m_menuTransitionActive; }
-bool NavigationController::menuTransitionReverse() const { return m_menuTransitionReverse; }
 QString NavigationController::currentActionId() const { return m_currentActionId; }
 QString NavigationController::currentMenuTitle() const { return m_currentMenuTitle; }
 
@@ -34,37 +39,16 @@ void NavigationController::setHighlightedIndex(int index)
     emit highlightedIndexChanged();
 }
 
-void NavigationController::beginMenuTransition(bool reverse)
-{
-    if (m_menuTransitionActive == false || m_menuTransitionReverse != reverse) {
-        m_menuTransitionActive = true;
-        m_menuTransitionReverse = reverse;
-        emit menuTransitionActiveChanged();
-        emit menuTransitionReverseChanged();
-    }
-}
-
-void NavigationController::finishMenuTransition()
-{
-    if (!m_menuTransitionActive)
-        return;
-
-    m_menuTransitionActive = false;
-    emit menuTransitionActiveChanged();
-}
-
 void NavigationController::enterMenu(MenuItem* menu)
 {
-    if (!m_stack.empty())
-        beginMenuTransition(false);
-
     m_stack.push_back(menu);
     m_model->setItems(&menu->children);
     emit currentItemsChanged();
     m_currentMenuTitle = menu->name;
     emit currentMenuTitleChanged();
-    m_detailViewActive = false;
-    m_currentActionId.clear();
+    m_detailViewActive = true;
+    m_isSubmenuView = true;
+    m_currentActionId = menu->actionId;
     emit detailViewActiveChanged();
     emit currentActionIdChanged();
     setHighlightedIndex(0);
@@ -72,7 +56,9 @@ void NavigationController::enterMenu(MenuItem* menu)
 
 void NavigationController::navigateUp()
 {
-    if (m_detailViewActive)
+    // Block all navigation when a leaf detail view (NowPlaying, About, etc.) is active.
+    // Allow navigation when in a submenu view so the user can scroll the list.
+    if (m_detailViewActive && !m_isSubmenuView)
         return;
 
     int count = m_model->rowCount();
@@ -84,7 +70,9 @@ void NavigationController::navigateUp()
 
 void NavigationController::navigateDown()
 {
-    if (m_detailViewActive)
+    // Block all navigation when a leaf detail view is active.
+    // Allow navigation when in a submenu view so the user can scroll the list.
+    if (m_detailViewActive && !m_isSubmenuView)
         return;
 
     int count = m_model->rowCount();
@@ -94,20 +82,64 @@ void NavigationController::navigateDown()
 
 void NavigationController::navigateBack()
 {
-    if (m_detailViewActive) {
-        m_detailViewActive = false;
-        m_currentActionId.clear();
-        emit detailViewActiveChanged();
-        emit currentActionIdChanged();
+    // --- 1. Leaf detail view (NowPlaying, Settings, About, etc.) ---
+    if (m_detailViewActive && !m_isSubmenuView) {
+        if (m_stack.size() > 1) {
+            // This leaf was opened from within a submenu — return to the submenu view.
+            m_currentActionId = m_stack.back()->actionId;
+            m_isSubmenuView = true;
+            emit currentActionIdChanged();
+        } else {
+            // Leaf at root level — dismiss detail view, show root list.
+            m_detailViewActive = false;
+            m_currentActionId.clear();
+            emit detailViewActiveChanged();
+            emit currentActionIdChanged();
+        }
         m_currentMenuTitle = m_stack.back()->name;
         emit currentMenuTitleChanged();
         return;
     }
 
-    if (m_stack.size() <= 1)
-        return; // already at root
+    // --- 2. Submenu view — pop stack to return to parent ---
+    if (m_detailViewActive && m_isSubmenuView) {
+        if (m_stack.size() <= 1) {
+            // Already at root — dismiss the submenu view entirely.
+            m_detailViewActive = false;
+            m_isSubmenuView = false;
+            m_currentActionId.clear();
+            emit detailViewActiveChanged();
+            emit currentActionIdChanged();
+            return;
+        }
 
-    beginMenuTransition(true);
+        m_stack.pop_back();
+        MenuItem* parent = m_stack.back();
+        m_model->setItems(&parent->children);
+        emit currentItemsChanged();
+        m_currentMenuTitle = parent->name;
+        emit currentMenuTitleChanged();
+
+        if (m_stack.size() == 1) {
+            // Back to root — dismiss the submenu view, show root as list.
+            m_detailViewActive = false;
+            m_isSubmenuView = false;
+            m_currentActionId.clear();
+            emit detailViewActiveChanged();
+            emit currentActionIdChanged();
+        } else {
+            // Still inside a submenu chain — update actionId to the parent's.
+            m_currentActionId = parent->actionId;
+            m_isSubmenuView = true;
+            emit currentActionIdChanged();
+        }
+        setHighlightedIndex(0);
+        return;
+    }
+
+    // --- 3. Legacy: non-detail-view back navigation (root list with detailViewActive = false) ---
+    if (m_stack.size() <= 1)
+        return;
 
     MenuItem* current = m_stack.back();
     m_stack.pop_back();
@@ -144,6 +176,7 @@ void NavigationController::navigateSelect()
     m_currentActionId = selected->actionId;
     m_currentMenuTitle = selected->name;
     m_detailViewActive = true;
+    m_isSubmenuView = false;
     emit currentActionIdChanged();
     emit currentMenuTitleChanged();
     emit detailViewActiveChanged();
@@ -153,13 +186,11 @@ void NavigationController::navigateMenu()
 {
     if (m_detailViewActive) {
         m_detailViewActive = false;
+        m_isSubmenuView = false;
         m_currentActionId.clear();
         emit detailViewActiveChanged();
         emit currentActionIdChanged();
     }
-
-    if (m_stack.size() > 1)
-        beginMenuTransition(true);
 
     while (m_stack.size() > 1)
         m_stack.pop_back();

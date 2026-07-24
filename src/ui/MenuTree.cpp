@@ -8,12 +8,14 @@ std::unique_ptr<MenuItem> buildMenuTree()
     root->name = QStringLiteral("Main Menu");
 
     auto spotify = root->addChild(QStringLiteral("Spotify"));
+    spotify->actionId = QStringLiteral("action.spotify");
     spotify->addChild(QStringLiteral("Browse"), QStringLiteral("action.spotify.browse"));
     spotify->addChild(QStringLiteral("Playlists"), QStringLiteral("action.spotify.playlists"));
     spotify->addChild(QStringLiteral("Artists"), QStringLiteral("action.spotify.artists"));
     spotify->addChild(QStringLiteral("Podcasts"), QStringLiteral("action.spotify.podcasts"));
 
     auto settings = root->addChild(QStringLiteral("Settings"));
+    settings->actionId = QStringLiteral("action.settings");
     settings->addChild(QStringLiteral("Date & Time"), QStringLiteral("action.settings.datetime"));
     settings->addChild(QStringLiteral("Display"), QStringLiteral("action.settings.display"));
     settings->addChild(QStringLiteral("Sound"), QStringLiteral("action.settings.sound"));
