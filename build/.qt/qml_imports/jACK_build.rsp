@@ -1,0 +1,14 @@
+-rootPath
+/home/al999/jACK
+-cmake-output
+-output-file
+/home/al999/jACK/build/.qt/qml_imports/jACK_build.cmake
+-importPath
+/home/al999/jACK/build
+-importPath
+/home/al999/jACK/build/jACKqml
+-importPath
+/usr/lib/x86_64-linux-gnu/qt6/qml
+-qrcFiles
+/home/al999/jACK/build/.qt/rcc/qmake_jACKqml.qrc
+/home/al999/jACK/build/.qt/rcc/jACK_raw_qml_0.qrc

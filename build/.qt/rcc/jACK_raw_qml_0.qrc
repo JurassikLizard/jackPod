@@ -1,0 +1,12 @@
+<RCC>
+  <qresource prefix="/jACKqml/">
+    <file alias="qml/Main.qml">/home/al999/jACK/qml/Main.qml</file>
+    <file alias="qml/MenuView.qml">/home/al999/jACK/qml/MenuView.qml</file>
+    <file alias="qml/Components.qml">/home/al999/jACK/qml/Components.qml</file>
+    <file alias="qml/NowPlayingView.qml">/home/al999/jACK/qml/NowPlayingView.qml</file>
+    <file alias="qml/AboutView.qml">/home/al999/jACK/qml/AboutView.qml</file>
+    <file alias="qml/SettingsView.qml">/home/al999/jACK/qml/SettingsView.qml</file>
+    <file alias="qml/GenericDetailView.qml">/home/al999/jACK/qml/GenericDetailView.qml</file>
+  </qresource>
+</RCC>
+

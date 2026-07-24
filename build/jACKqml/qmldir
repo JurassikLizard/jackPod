@@ -1,0 +1,12 @@
+module jACKqml
+typeinfo jACK.qmltypes
+prefer :/jACKqml/
+Main 1.0 qml/Main.qml
+MenuView 1.0 qml/MenuView.qml
+Components 1.0 qml/Components.qml
+NowPlayingView 1.0 qml/NowPlayingView.qml
+AboutView 1.0 qml/AboutView.qml
+SettingsView 1.0 qml/SettingsView.qml
+GenericDetailView 1.0 qml/GenericDetailView.qml
+depends QtQuick
+

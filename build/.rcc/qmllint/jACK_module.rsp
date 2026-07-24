@@ -1,0 +1,14 @@
+-I
+/home/al999/jACK/build
+-I
+/home/al999/jACK/build/jACKqml
+-I
+/home/al999/jACK/build
+-I
+/usr/lib/x86_64-linux-gnu/qt6/qml
+--resource
+/home/al999/jACK/build/.qt/rcc/qmake_jACKqml.qrc
+--resource
+/home/al999/jACK/build/.qt/rcc/jACK_raw_qml_0.qrc
+--module
+jACKqml

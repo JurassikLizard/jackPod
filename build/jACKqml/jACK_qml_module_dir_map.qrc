@@ -1,0 +1,6 @@
+<RCC>
+  <qresource prefix="/">
+    <file alias="/jACKqml">/home/al999/jACK/build/jACKqml</file>
+
+  </qresource>
+</RCC>

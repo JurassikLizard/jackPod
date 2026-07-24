@@ -1,0 +1,18 @@
+{
+    "classes": [
+        {
+            "className": "MenuListModel",
+            "lineNumber": 10,
+            "object": true,
+            "qualifiedClassName": "MenuListModel",
+            "superClasses": [
+                {
+                    "access": "public",
+                    "name": "QAbstractListModel"
+                }
+            ]
+        }
+    ],
+    "inputFile": "MenuListModel.h",
+    "outputRevision": 69
+}
