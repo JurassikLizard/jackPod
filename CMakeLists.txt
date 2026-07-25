@@ -9,7 +9,7 @@ find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Quick)
 
 qt_standard_project_setup()
 
-qt_add_executable(jACK
+qt_add_executable(jackPod
     src/main.cpp
     src/nav/InputController.cpp
     src/nav/NavigationController.cpp
@@ -25,12 +25,12 @@ qt_add_executable(jACK
     include/platform/LinuxPlatformService.h
 )
 
-target_include_directories(jACK PRIVATE
+target_include_directories(jackPod PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
-qt_add_qml_module(jACK
-    URI jACKqml
+qt_add_qml_module(jackPod
+    URI jackQML
     VERSION 1.0
     QML_FILES
         qml/Main.qml
@@ -43,7 +43,7 @@ qt_add_qml_module(jACK
         qml/GenericDetailView.qml
 )
 
-target_link_libraries(jACK PRIVATE
+target_link_libraries(jackPod PRIVATE
     Qt6::Core
     Qt6::Gui
     Qt6::Qml

@@ -26,7 +26,7 @@ int main(int argc, char* argv[])
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed,
                       &app, []() { QCoreApplication::exit(-1); }, Qt::QueuedConnection);
 
-    engine.loadFromModule("jACKqml", "Main");
+    engine.loadFromModule("jackQML", "Main");
 
     return app.exec();
 }
