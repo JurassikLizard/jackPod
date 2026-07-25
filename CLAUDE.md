@@ -1,5 +1,7 @@
 # CLAUDE.md
 
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
 Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
 
 **Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
@@ -78,3 +80,96 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 ---
 
 **These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
+
+## Build & Run
+
+```bash
+cmake -B build -S .
+cmake --build build
+./build/jACK
+```
+
+Dependencies: `qt6-base-dev`, `qt6-declarative-dev`, `qml6-module-qtquick`, `qml6-module-qtquick-window`, `cmake`, `build-essential`.
+
+## Architecture
+
+iPod Classic UI clone — a click-wheel menu navigation system in Qt6/QML.
+
+### C++ -> QML bridge
+
+Three context properties are injected in `main.cpp`:
+
+| Property | Class | Role |
+|---|---|---|
+| `navigationController` | `NavigationController` | Stack-based menu navigation, emits signals on state change |
+| `inputController` | `InputController` | Abstract input surface (keyboard keys → click-wheel signals) |
+| `platformService` | `PlatformService` | System info (time, date) |
+
+### Menu tree
+
+Static tree built once in `src/ui/MenuTree.cpp` via `MenuItem::addChild()`. No runtime generation. Edit that file to add/rearrange items. Each node has a `name` and optional `actionId` (leaf items).
+
+### Navigation flow
+
+`NavigationController` manages a stack of `MenuItem*` pointers. Key state machine:
+
+- **Root list** — `detailViewActive = false`, `currentActionId = ""`
+- **Submenu** — `detailViewActive = true`, `isSubmenuView = true`, `currentActionId = menu->actionId`
+- **Leaf detail** — `detailViewActive = true`, `isSubmenuView = false`, `currentActionId = actionId`
+
+The `MenuListModel` (exposed via `currentItems`) is repointed at the current menu's children on each push/pop — the model is always live.
+
+### QML view structure
+
+```
+Main.qml
+  └── ModelViewController.qml     ← status bar + content area
+        ├── Loader A (active)     ← loads MenuView.qml or detail views
+        └── Loader B (incoming)   ← ping-pongs with A on transitions
+```
+
+`ModelViewController.qml` implements an **active/incoming loader ping-pong**: two `Loader` elements swap roles on each navigation event, enabling smooth slide animations for nested submenu transitions. The `_anim` flag on each Loader controls whether its `Behavior on x` is active.
+
+`MenuView.qml` reads from `navigationController.currentItems` and `navigationController.highlightedIndex` — all data is model-driven, so swapping the Loader source to `"MenuView.qml"` automatically shows the correct menu content.
+
+### Detail views
+
+Leaf action IDs map to QML files via `getDetailViewSource()` in `ModelViewController.qml`:
+
+| Action ID | View |
+|---|---|
+| `action.nowPlaying` | `NowPlayingView.qml` |
+| `action.about` | `AboutView.qml` |
+| `action.settings.*` | `SettingsView.qml` |
+| `action.spotify` / `action.settings.abc` | `MenuView.qml` (submenu) |
+| default | `GenericDetailView.qml` |
+
+### Input mapping (keyboard → click-wheel)
+
+| Key | Action |
+|---|---|
+| Up/Down arrows | Menu button / Play-Pause |
+| Left/Right arrows | Backward / Forward |
+| Escape | Menu button |
+| Enter | Rotate clockwise (scroll down) |
+| Shift | Rotate counter-clockwise (scroll up) |
+| Space | Select (center button) |
+
+### Common tasks
+
+**Add a new menu item:** Add it in `src/ui/MenuTree.cpp` via `root->addChild(...)`. If it's a leaf with a detail view, add the actionId case to `getDetailViewSource()` in `ModelViewController.qml` and create the corresponding `.qml` file.
+
+**Add a new input source:** Wire it to `InputController::trigger*()` slots — the rest of the system is already connected.
+
+**Swap action stubs for real logic:** Implement `ActionStub` in a new class, replace `ConsoleActionStub` in `main.cpp`.
+
+### Key files
+
+| File | Purpose |
+|---|---|
+| `src/ui/MenuTree.cpp` | Menu tree definition |
+| `include/NavigationController.h` | Navigation state machine |
+| `qml/ModelViewController.qml` | Root QML view, transition orchestration |
+| `qml/MenuView.qml` | Reusable menu list with iPod-style highlight |
+| `qml/Components.qml` | Shared QML components (marquee text, dividers, etc.) |
+| `CMakeLists.txt` | Single-target CMake with `qt_add_qml_module` |
