@@ -30,6 +30,7 @@ int NavigationController::highlightedIndex() const { return m_highlightedIndex; 
 bool NavigationController::detailViewActive() const { return m_detailViewActive; }
 QString NavigationController::currentActionId() const { return m_currentActionId; }
 QString NavigationController::currentMenuTitle() const { return m_currentMenuTitle; }
+int NavigationController::navigationDirection() const { return m_navigationDirection; }
 
 void NavigationController::setHighlightedIndex(int index)
 {
@@ -49,6 +50,8 @@ void NavigationController::enterMenu(MenuItem* menu)
     m_detailViewActive = true;
     m_isSubmenuView = true;
     m_currentActionId = menu->actionId;
+    m_navigationDirection = 1;
+    emit navigationDirectionChanged();
     emit detailViewActiveChanged();
     emit currentActionIdChanged();
     setHighlightedIndex(0);
@@ -82,6 +85,9 @@ void NavigationController::navigateDown()
 
 void NavigationController::navigateBack()
 {
+    m_navigationDirection = -1;
+    emit navigationDirectionChanged();
+
     // --- 1. Leaf detail view (NowPlaying, Settings, About, etc.) ---
     if (m_detailViewActive && !m_isSubmenuView) {
         if (m_stack.size() > 1) {
@@ -177,6 +183,8 @@ void NavigationController::navigateSelect()
     m_currentMenuTitle = selected->name;
     m_detailViewActive = true;
     m_isSubmenuView = false;
+    m_navigationDirection = 1;
+    emit navigationDirectionChanged();
     emit currentActionIdChanged();
     emit currentMenuTitleChanged();
     emit detailViewActiveChanged();
@@ -184,6 +192,9 @@ void NavigationController::navigateSelect()
 
 void NavigationController::navigateMenu()
 {
+    m_navigationDirection = -1;
+    emit navigationDirectionChanged();
+
     if (m_detailViewActive) {
         m_detailViewActive = false;
         m_isSubmenuView = false;

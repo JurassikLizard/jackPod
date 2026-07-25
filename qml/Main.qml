@@ -32,7 +32,7 @@ Window {
             }
         }
 
-        MenuView {
+        ModelViewController {
             anchors.fill: parent
         }
     }

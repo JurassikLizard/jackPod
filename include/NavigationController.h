@@ -18,6 +18,7 @@ class NavigationController : public QObject {
     Q_PROPERTY(bool detailViewActive READ detailViewActive NOTIFY detailViewActiveChanged)
     Q_PROPERTY(QString currentActionId READ currentActionId NOTIFY currentActionIdChanged)
     Q_PROPERTY(QString currentMenuTitle READ currentMenuTitle NOTIFY currentMenuTitleChanged)
+    Q_PROPERTY(int navigationDirection READ navigationDirection NOTIFY navigationDirectionChanged)
 
 public:
     NavigationController(MenuItem* root, ActionStub* actionStub, InputController* input, QObject* parent = nullptr);
@@ -28,6 +29,7 @@ public:
     bool detailViewActive() const;
     QString currentActionId() const;
     QString currentMenuTitle() const;
+    int navigationDirection() const;
 
 public slots:
     void navigateUp();
@@ -43,6 +45,7 @@ signals:
     void detailViewActiveChanged();
     void currentActionIdChanged();
     void currentMenuTitleChanged();
+    void navigationDirectionChanged();
 
 private:
     void enterMenu(MenuItem* menu);
@@ -56,4 +59,5 @@ private:
     bool m_isSubmenuView = false;
     QString m_currentActionId;
     QString m_currentMenuTitle = QStringLiteral("Main Menu");
+    int m_navigationDirection = 1;
 };

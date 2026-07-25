@@ -16,6 +16,9 @@ std::unique_ptr<MenuItem> buildMenuTree()
 
     auto settings = root->addChild(QStringLiteral("Settings"));
     settings->actionId = QStringLiteral("action.settings");
+    auto abc = settings->addChild(QStringLiteral("ABC"));
+    abc->actionId = QStringLiteral("action.settings.abc");
+    abc->addChild(QStringLiteral("Date & Time"), QStringLiteral("action.settings.abc.dateandtime"));
     settings->addChild(QStringLiteral("Date & Time"), QStringLiteral("action.settings.datetime"));
     settings->addChild(QStringLiteral("Display"), QStringLiteral("action.settings.display"));
     settings->addChild(QStringLiteral("Sound"), QStringLiteral("action.settings.sound"));

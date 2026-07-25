@@ -34,13 +34,13 @@ qt_add_qml_module(jACK
     VERSION 1.0
     QML_FILES
         qml/Main.qml
+        qml/ModelViewController.qml
         qml/MenuView.qml
         qml/Components.qml
         qml/NowPlayingView.qml
         qml/AboutView.qml
         qml/SettingsView.qml
         qml/GenericDetailView.qml
-        qml/SubmenuView.qml
 )
 
 target_link_libraries(jACK PRIVATE
